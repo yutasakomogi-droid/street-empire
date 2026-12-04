@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11181a">
+  <title>Street Empire — Docklands</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2312191a'/%3E%3Cpath fill='%23bcfd4c' d='M4 24 13 8h5L9 24zm8 0 9-16h6l-9 16z'/%3E%3C/svg%3E">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="Гоночная трасса Docklands"></main>
+  <div id="hud">
+    <header>
+      <div class="brand"><svg viewBox="0 0 46 36" aria-hidden="true"><path d="M0 29 15 4h6L6 29zm11 0L26 4h7L18 29zm12 0L38 4h8L31 29z"/></svg><h1>STREET <b>EMPIRE</b></h1></div>
+      <div class="modes" role="group" aria-label="Режим заезда">
+        <button data-mode="race" aria-pressed="true">Race</button>
+        <button data-mode="trial" aria-pressed="false">Time Trial</button>
+      </div>
+      <div class="actions">
+        <span class="wallet" aria-label="Баланс"><b>$</b><span id="balance">0</span></span>
+        <button id="rating" class="icon-button" aria-label="Рейтинг" title="Рейтинг (лучший круг)"><svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v4a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4"/></svg></button>
+        <button id="duel" class="icon-button" aria-label="Дуэль" title="Дуэль с другом"><svg viewBox="0 0 24 24"><path d="M4 21V4m0 1c4-3 6 3 10 0v10c-4 3-6-3-10 0"/></svg></button>
+        <button id="sound" class="icon-button" aria-label="Включить звук" title="Включить звук"></button>
+        <button id="pause" class="icon-button" aria-label="Пауза" title="Пауза (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+      </div>
+    </header>
+    <section class="race-data" aria-label="Данные заезда">
+      <div id="position-panel" class="position-panel"><span class="label">ПОЗИЦИЯ</span><strong id="position">04</strong><small>/ 04</small></div>
+      <div class="lap"><span class="label"><svg viewBox="0 0 24 24"><path d="M4 21V4m1 1c5-4 9 4 15 0v9c-6 4-10-4-15 0z"/></svg> КРУГ</span><strong id="lap">01</strong><small> / 03</small></div>
+      <div class="lap-time"><span class="label">ВРЕМЯ КРУГА</span><time id="timer">00:00<span>.000</span></time></div>
+      <button id="grid-start">Начать гонку</button>
+    </section>
+    <div id="countdown" role="status" aria-live="polite"></div>
+    <section class="map-panel" aria-label="Карта трассы">
+      <div class="map-heading"><span class="circuit">CIRCUIT <b>01</b></span><span class="compass">← N</span></div>
+      <canvas id="map" width="370" height="196"></canvas>
+      <div class="map-name"><i></i> DOCKLANDS</div>
+    </section>
+    <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> РУЛЬ / ГАЗ</span><em></em><span><kbd>SPACE</kbd> РУЧНИК</span></div>
+    <section class="speedometer" aria-label="Спидометр">
+      <div class="rpm-label"><i></i><span>RPM <b>×1000</b></span></div>
+      <div class="rpm" id="rpm"></div>
+      <div class="speed-row"><div class="gear"><small>GEAR</small><strong id="gear">N</strong></div><div class="velocity"><strong id="speed">000</strong><span>КМ/Ч</span></div></div>
+    </section>
+    <div class="touch"><div class="steer"><button data-control="left" aria-label="Налево">‹</button><button data-control="right" aria-label="Направо">›</button></div><div class="pedals"><button data-control="hand" class="hand">РУЧНИК</button><button data-control="brake">ТОРМОЗ</button><button data-control="gas" class="gas">ГАЗ</button></div></div>
+  </div>
+  <dialog id="menu" aria-labelledby="menu-title">
+    <div class="menu-stripe"></div><small id="event-title"></small><h2 id="menu-title">Пауза</h2><p id="menu-stat"></p>
+    <section id="classification" hidden>
+      <table><thead><tr><th>Место</th><th>Пилот</th><th>Время</th><th>Лучший круг</th></tr></thead><tbody id="finish-rows"></tbody></table>
+      <div class="payout"><span id="prize"></span><span id="funds"></span></div>
+    </section>
+    <button id="resume">Продолжить</button><button id="restart">Начать заново</button>
+    <button id="change-mode"></button><button id="last-result" hidden>Последний результат</button>
+  </dialog>
+  <dialog id="leaderboard" aria-labelledby="leaderboard-title">
+    <div class="menu-stripe"></div>
+    <small>ЛУЧШИЙ КРУГ · DOCKLANDS</small>
+    <h2 id="leaderboard-title">Рейтинг</h2>
+    <div class="my-lap" id="my-lap"></div>
+    <table><thead><tr><th>Место</th><th>Пилот</th><th>Круг</th></tr></thead><tbody id="board-rows"></tbody></table>
+    <button id="board-close">Закрыть</button>
+  </dialog>
+  <dialog id="duel" aria-labelledby="duel-title">
+    <div class="menu-stripe"></div>
+    <small>ДУЭЛЬ С ДРУГОМ</small>
+    <h2 id="duel-title">Дуэль</h2>
+    <div class="my-lap" id="duel-passes">🎫 Дуэлей: 0</div>
+
+    <div id="duel-idle">
+      <button id="duel-buy">⭐ Купить 5 дуэлей за 15 звёзд</button>
+      <button id="duel-create">Создать дуэль</button>
+      <div class="duel-join-row">
+        <input id="duel-code-input" placeholder="Код дуэли" maxlength="6" autocomplete="off" spellcheck="false" />
+        <button id="duel-join">Войти</button>
+      </div>
+    </div>
+
+    <div id="duel-active" hidden>
+      <div class="duel-code" id="duel-codebox" hidden></div>
+      <button id="duel-share" hidden>📤 Поделиться с другом</button>
+      <div class="duel-status" id="duel-status"></div>
+      <button id="duel-start" hidden>🏁 Начать заезд</button>
+      <button id="duel-cancel" hidden>Отменить и вернуть пропуск</button>
+    </div>
+
+    <button id="duel-close">Закрыть</button>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body></html>

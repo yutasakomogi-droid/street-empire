@@ -3,8 +3,10 @@ services:
     name: street-empire
     runtime: node
     plan: free
+    region: frankfurt
     buildCommand: npm ci && npm run build
     startCommand: node server.mjs
+    healthCheckPath: /api/health
     envVars:
       - key: BOT_TOKEN
         sync: false
